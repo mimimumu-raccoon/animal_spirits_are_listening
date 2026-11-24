@@ -406,10 +406,14 @@ footer { padding-block: 8px 68px; }
 .chip-row { min-width: 0; max-width: 100%; justify-content: center; }
 .question-box textarea { height: 166px; min-height: 166px; resize: none; padding: 16px; }
 body.is-consulting .divider, body.is-verdict .divider { margin-top: 34px; margin-bottom: 6px; }
-.spirit-star { display: block; animation: spin 14s linear infinite; animation-play-state: paused; }
-body.is-consulting .spirit-star { animation-play-state: running; }
+.spirit-star { display: block; transform: rotate(0deg); }
+body.is-consulting .spirit-star { animation: spin 14s linear infinite; }
 @media (max-width: 560px) { .chip { font-family: var(--body); white-space: nowrap; } }
 @media (max-width: 360px) { .chip { font-size: 11px; padding-inline: 3px; } }
+@media (max-width: 560px) {
+  .room-name > span { display: block; }
+  .room { align-items: center; }
+}
 </style>
 </head>
 <body>
@@ -453,7 +457,7 @@ body.is-consulting .spirit-star { animation-play-state: running; }
     </div>
     <p class="room">
       <svg class="spark" aria-hidden="true"><use href="#spark"/></svg>
-      <span>The Consultation Room</span>
+      <span class="room-name"><span>The</span> <span>Consultation</span> <span>Room</span></span>
       <svg class="spark" aria-hidden="true"><use href="#spark"/></svg>
     </p>
     <div class="corner right">
@@ -781,7 +785,20 @@ body.is-consulting .spirit-star { animation-play-state: running; }
       els.gifBox.textContent = "";
       els.gifBox.appendChild(result.img);
       els.srcLink.href = "https://giphy.com/gifs/" + encodeURIComponent(result.id);
+      // Finish the current turn at the original upright orientation before revealing the GIF.
+      var star = document.querySelector(".spirit-star");
+      if (!reduceMotion && star && star.animate) {
+        var transform = getComputedStyle(star).transform;
+        var matrix = transform === "none" ? null : new DOMMatrixReadOnly(transform);
+        var angle = matrix ? (Math.atan2(matrix.b, matrix.a) * 180 / Math.PI + 360) % 360 : 0;
+        var remaining = (360 - angle) % 360;
+        star.style.animation = "none";
+        if (remaining > 1) {
+          await star.animate([{transform: "rotate(" + angle + "deg)"}, {transform: "rotate(360deg)"}], {duration: Math.max(120, remaining / 360 * 650), easing: "ease-out", fill: "forwards"}).finished;
+        }
+      }
       show("verdict");
+      if (star) { star.getAnimations && star.getAnimations().forEach(function(a) { a.cancel(); }); star.style.animation = ""; }
       els.verdict.focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: "auto" });
     } catch (e) {
