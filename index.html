@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Anything to Animal Spirit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Cormorant+Garamond:ital,wght@1,300&display=swap" rel="stylesheet">
+<style>
+/* Layout: a spirit board. One thin tan frame on pure black, YES and NO in the top corners,
+   the room's name between them, then everything stacked on one centered axis. */
+:root {
+  --black: #000;
+  --tan: #cdb48f;
+  --tan-dim: #9a8a70;
+  --frame: #a8946f;
+  --line: #3a3226;
+  --orange: #ff8a3d;
+  --alert: #ff7a5c;
+
+  --caps: "IM Fell English SC", "IM Fell English", Georgia, "Times New Roman", serif;
+  --body: "IM Fell English", Georgia, "Times New Roman", serif;
+  /* Thin italic for the muted tan lines. To go back to IM Fell italic, set this to var(--body) and remove the font-weight: 300 lines. */
+  --italic: "Cormorant Garamond", "IM Fell English", Georgia, serif;
+
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { background: var(--black); }
+body {
+  margin: 0;
+  background: var(--black);
+  color: var(--tan);
+  font-family: var(--body);
+  font-size: 21px;
+  line-height: 1.55;
+  text-align: center;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  padding: 14px max(14px, env(safe-area-inset-right, 0px)) 14px max(14px, env(safe-area-inset-left, 0px));
+}
+
+.board {
+  position: relative;
+  min-height: calc(100vh - 28px);
+  border: 1px solid var(--frame);
+  padding-inline: clamp(14px, 4vw, 40px);
+}
+.col { max-width: 720px; margin: 0 auto; }
+
+/* ---------- top row: YES / room name / NO ---------- */
+.top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 12px;
+  padding-top: 30px;
+}
+.corner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--caps);
+  font-size: 21px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--tan);
+}
+.corner.left { justify-self: start; }
+.corner.right { justify-self: end; }
+.corner svg { width: 52px; height: 52px; color: var(--orange); }
+.room {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 0;
+  padding-top: 4px;
+  font-family: var(--caps);
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  color: var(--orange);
+}
+.room svg { flex: none; width: 34px; height: 34px; }
+
+svg.spark { color: var(--orange); }
+
+/* ---------- title ---------- */
+.hero { padding-block: 28px 20px; }
+h1 {
+  margin: 0;
+  font-family: var(--caps);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 5.8vw, 3.2rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.12;
+  text-wrap: balance;
+  filter: url(#chipped);
+}
+h1 em { font-style: normal; color: var(--orange); }
+.lede {
+  margin: 22px auto 0;
+  max-width: 27em;
+  color: var(--tan-dim);
+  font-family: var(--italic);
+  font-weight: 300;
+  font-size: 27px;
+  font-style: italic;
+  text-wrap: balance;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 34px auto 6px;
+  max-width: 420px;
+}
+.divider::before,
+.divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.divider svg, .divider .spirit-star { flex: none; width: 76px; height: 76px; object-fit: contain; }
+
+/* ---------- inquiry ---------- */
+main { padding-block: 14px 56px; }
+.slip { padding: 6px 0 0; }
+.slip-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+label.field {
+  font-family: var(--caps);
+  font-size: 21px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tan);
+}
+.count { font-size: 17px; color: var(--tan-dim); font-variant-numeric: lining-nums tabular-nums; }
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 132px;
+  resize: vertical;
+  padding: 16px;
+  background: var(--black);
+  color: var(--tan);
+  border: 1px solid var(--frame);
+  border-radius: 0;
+  font: inherit;
+  font-size: 23px;
+  line-height: 1.45;
+  text-align: center;
+}
+textarea::placeholder { color: transparent; font-family: var(--italic); font-weight: 300; font-size: 1.08em; font-style: italic; }
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+.error { min-height: 1.6em; margin: 8px 0 0; font-size: 21px; color: var(--alert); }
+
+.hints { margin-top: 14px; }
+.hints-head {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+  font-family: var(--italic);
+  font-weight: 300;
+  font-size: 18px;
+  font-style: italic;
+  color: var(--tan-dim);
+}
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: var(--caps);
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--orange);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px 12px; max-width: 680px; margin-inline: auto; }
+.chip {
+  width: 100%;
+  padding: 4px 10px;
+  background: transparent;
+  color: var(--tan);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.chip:hover { border-color: var(--orange); color: var(--orange); }
+
+.submit-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 30px;
+}
+.btn {
+  padding: 12px 36px;
+  border: 1px solid var(--orange);
+  border-radius: 0;
+  background: var(--orange);
+  color: var(--black);
+  font-family: var(--caps);
+  font-size: 21px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.btn:hover { background: #ffa163; }
+.btn.ghost { background: transparent; color: var(--orange); }
+.btn.ghost:hover { background: rgba(255, 138, 61, 0.14); }
+.kbd-note { font-family: var(--italic); font-weight: 300; font-size: 19px; font-style: italic; color: var(--tan-dim); }
+
+/* ---------- consulting ---------- */
+.case {
+  margin: 0;
+  font-family: var(--caps);
+  font-size: 21px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--orange);
+}
+#consult { padding-block: 0 20px; }
+#consult .case { margin-top: 0; }
+#consult .steps { margin: 24px 0 34px; min-height: 7.5em; }
+#consult .bar { width: min(100%, 670px); margin: 0 auto; }
+
+
+.steps { list-style: none; margin: 26px 0 32px; padding: 0; min-height: 8.5em; }
+.steps li {
+  padding-block: 2px;
+  color: var(--tan-dim);
+  font-family: var(--italic);
+  font-weight: 300;
+  font-size: 23px;
+  font-style: italic;
+  animation: rise 0.5s ease both;
+}
+.steps li:last-child { color: var(--tan); }
+.bar { height: 2px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--orange); }
+.fail p { margin: 0 0 22px; color: var(--alert); }
+
+/* ---------- verdict ---------- */
+#verdict { padding-block: 36px 0; }
+#verdict:focus { outline: none; }
+.verdict-title {
+  margin: 0;
+  font-family: var(--caps);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 4.8vw, 2.4rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  color: var(--orange);
+  text-wrap: balance;
+  filter: url(#chipped);
+}
+.asked {
+  margin: 26px auto 0;
+  max-width: 30em;
+  color: var(--tan-dim);
+  font-family: var(--italic);
+  font-weight: 300;
+  font-size: 26px;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+.asked b {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--caps);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 18px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--tan);
+}
+.asked span { display: block; white-space: pre-wrap; }
+.frame {
+  margin: 76px 0 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  animation: rise 0.7s ease both;
+}
+.frame .gif-box { display: flex; justify-content: center; align-items: center; background: #000; }
+.frame img {
+  display: block;
+  max-width: 100%;
+  max-height: min(62vh, 520px);
+  height: auto;
+  width: auto;
+}
+.frame figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 88px 4px 0;
+  text-align: center;
+  font-family: var(--italic);
+  font-weight: 300;
+  font-size: 22px;
+  font-style: italic;
+  color: var(--tan-dim);
+}
+/* 3. smaller source link */
+.frame figcaption a { color: var(--tan); font-family: var(--body); font-weight: 400; font-size: 16px; font-style: normal; letter-spacing: 0.04em; text-underline-offset: 4px; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: 42px; }
+.actions .btn { padding: 8px 24px; font-size: 18px; letter-spacing: 0.16em; }
+
+/* ---------- footer ---------- */
+footer { padding-block: 8px 68px; }
+.bye {
+  margin: 0;
+  font-family: var(--caps);
+  font-size: 24px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--orange);
+}
+.fine { margin: 14px auto 0; max-width: 34em; font-family: var(--italic); font-weight: 300; font-size: 20px; font-style: italic; color: var(--tan-dim); }
+.fine + .fine { margin-top: 2px; }
+
+/* ---------- ornaments ---------- */
+.verdict-head { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 14px; }
+.verdict-head svg { flex: none; width: 30px; height: 30px; color: var(--orange); }
+.corner-star { position: absolute; bottom: 20px; width: 30px; height: 30px; color: var(--orange); }
+.corner-star.l { left: 24px; }
+.corner-star.r { right: 24px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 560px) {
+  body { font-size: 20px; }
+  .top { padding-top: 22px; gap: 6px; }
+  .corner { font-size: 17px; gap: 8px; }
+  .corner svg { width: 38px; height: 38px; }
+  .room { font-size: 15px; gap: 6px; letter-spacing: 0.05em; }
+  .room svg { width: 18px; height: 18px; }
+  .hero { padding-block: 26px 14px; }
+  .btn { width: 100%; }
+  .actions { gap: 18px; }
+  .actions .btn { width: auto; min-width: 0; padding: 9px 16px; font-size: 16px; }
+  .hints-head { gap: 2px 8px; font-size: 16px; }
+  .link-btn { font-size: 15px; }
+  .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .chip { padding: 4px 5px; font-size: 13px; line-height: 1.2; }
+  .kbd-note { display: none; }
+  .bye { font-size: 21px; }
+  .corner-star { width: 24px; height: 24px; bottom: 18px; }
+  .corner-star.l { left: 14px; }
+  .corner-star.r { right: 14px; }
+}
+
+.question-box { position: relative; }
+.question-prompt { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; pointer-events: none; color: var(--tan); font-family: var(--italic); font-weight: 300; font-style: italic; font-size: 25px; text-align: center; }
+.question-box textarea:not(:placeholder-shown) + .question-prompt { display: none; }
+.question-box textarea:focus + .question-prompt { display: none; }
+.chip { color: #7d6e58; }
+@media (max-width: 560px) { .question-prompt { font-size: 22px; } }
+/* Prototype: four natural-width suggestions above two centered suggestions. */
+.chips { display: flex; flex-direction: column; gap: 7px; width: min(900px, calc(100vw - 90px)); max-width: none; position: relative; left: 50%; transform: translateX(-50%); margin: 0; }
+.chip-row { display: flex; justify-content: center; gap: 9px; }
+.chip { width: auto; min-width: 0; padding: 6px 13px; font-size: 17px; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .chips { width: calc(100vw - 48px); } .chip-row { gap: 5px; } .chip { font-size: 13px; padding: 4px 5px; } }
+/* V5: stable shared ornament and centered live input. */
+.chip { font-family: var(--body); white-space: nowrap; overflow-wrap: normal; flex: 0 0 auto; }
+.chip-row { min-width: 0; max-width: 100%; justify-content: center; }
+.question-box textarea { height: 166px; min-height: 166px; resize: none; padding: 16px; }
+body.is-consulting .divider, body.is-verdict .divider { margin-top: 34px; margin-bottom: 6px; }
+.spirit-star { display: block; animation: spin 14s linear infinite; animation-play-state: paused; }
+body.is-consulting .spirit-star { animation-play-state: running; }
+@media (max-width: 560px) { .chip { font-family: var(--body); white-space: nowrap; } }
+@media (max-width: 360px) { .chip { font-size: 11px; padding-inline: 3px; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="chipped" x="-2%" y="-5%" width="104%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <mask id="moonCut">
+      <rect width="100" height="100" fill="#fff"/>
+      <circle cx="70" cy="46" r="38" fill="#000"/>
+    </mask>
+    <symbol id="spark" viewBox="0 0 100 100">
+      <path d="M50 1C52 30 55 46 99 50C55 54 52 70 50 99C48 70 45 54 1 50C45 46 48 30 50 1Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="burst" viewBox="0 0 100 100">
+      <path d="M58.8 48.0 L85.2 38.6 L58.3 46.5ZM56.9 44.2 L76.2 23.8 L55.8 43.1ZM53.5 41.7 L61.4 14.8 L52.0 41.2ZM48.0 41.2 L38.6 14.8 L46.5 41.7ZM44.2 43.1 L23.8 23.8 L43.1 44.2ZM41.7 46.5 L14.8 38.6 L41.2 48.0ZM41.2 52.0 L14.8 61.4 L41.7 53.5ZM43.1 55.8 L23.8 76.2 L44.2 56.9ZM46.5 58.3 L38.6 85.2 L48.0 58.8ZM52.0 58.8 L61.4 85.2 L53.5 58.3ZM55.8 56.9 L76.2 76.2 L56.9 55.8ZM58.3 53.5 L85.2 61.4 L58.8 52.0Z" fill="currentColor" fill-opacity="0.8"/>
+      <path d="M78.0 50.0L56.0 47.5L64.1 35.9L52.5 44.0L50.0 22.0L47.5 44.0L35.9 35.9L44.0 47.5L22.0 50.0L44.0 52.5L35.9 64.1L47.5 56.0L50.0 78.0L52.5 56.0L64.1 64.1L56.0 52.5Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="sun" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="currentColor"/>
+      <path d="M36 17A36 36 0 0 1 84 58" fill="none" stroke="#000" stroke-opacity="0.22" stroke-width="5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="moon" viewBox="0 0 100 100">
+      <circle cx="46" cy="52" r="44" fill="currentColor" mask="url(#moonCut)"/>
+      <path transform="translate(60 38) scale(0.26)" d="M50 1C52 30 55 46 99 50C55 54 52 70 50 99C48 70 45 54 1 50C45 46 48 30 50 1Z" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="board">
+  <svg class="corner-star l" aria-hidden="true"><use href="#spark"/></svg>
+  <svg class="corner-star r" aria-hidden="true"><use href="#spark"/></svg>
+
+  <div class="top">
+    <div class="corner left">
+      <span>Yes</span>
+      <svg aria-hidden="true"><use href="#sun"/></svg>
+    </div>
+    <p class="room">
+      <svg class="spark" aria-hidden="true"><use href="#spark"/></svg>
+      <span>The Consultation Room</span>
+      <svg class="spark" aria-hidden="true"><use href="#spark"/></svg>
+    </p>
+    <div class="corner right">
+      <span>No</span>
+      <svg aria-hidden="true"><use href="#moon"/></svg>
+    </div>
+  </div>
+
+  <div class="col">
+    <header class="hero">
+      <h1>Ask Anything to <em>Animal Spirit</em></h1>
+      <p class="lede">State your question. The Spirit will deliberate, and deliver one verdict.</p>
+      <div class="divider" aria-hidden="true"><img class="spirit-star" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJIAAACSCAYAAACue5OOAAAACXBIWXMAAAsSAAALEgHS3X78AAAMWUlEQVR4nO2d3XHjOBZGv97a93YGg42gPREMFcFoIrA6gtY866HVVavn0UQw7AhWjkBUBCNHsFAEa0XQ+4ALCaL5AxKXIkDfU+WyLYkk2jx9AVz88MOPHz8g1KM3swe12r+OXY7Y+cfYBUiAx7ELkAIiksCCiCSwICIJLIhIAgsiksCCiNRONnYBUkBEElgQkTzQm9nD2GWIHRHJD0lKtiAiCSyISAILIpLAgogksCAitSM9Ng9EpHakx+aBiOSHyNSCiOSHVG8tiEgCCyKSwIKI1M4vYxcgBUQkP7KxCxA7IpLAgojUgEwf8UdEasbmj9SYhUiBSYukN7OM6VQ/cZxEb2aK4zwxMmmREJ5I5K7aMubzRcPkRQps51yGRkKjCUXHIuQcMTNpkdRqnwOYc50u8PhHtdprhnJEyaRFIlTAsSyDtRTNJr2jyXsQ6RjQ6Harxb7nAExU3AUcHz2TF0mt9jv0l0BxFWPqeyxNXiTioWdj2e32Z30urDezBSYejYD3I1IOYNHlAMacz1yt9gXTuaLlXYikVvsjukcUVfq98ywAapsdux6XIu9CJOJI1Ywvb3psPaLUGiYaTp4oRdKb2RBzpHN0q96U52uVkHQP3Lmjgf42wUQpEgDozYwrkQjgUr2pDjei6nNZh0uuwRyN9Ga2BKA5z8lFlCLRTdfcMsH0npaen60SSfkcSNHoCUwi6c3sQW9mOYA81jRClCIBNzItGE+bA3hqa+vQ+x8r3vKNZmsAzxw3ncYKtwCWsUoERCwScJHpqDezLeP5zmiPSlnN65/arkE3niWTnYpEQOQiAZebn1No52AHYNEyK6A28ngMtyxholmQSClJBCQgEnCRqWCSaQdzo5uiUtbnPbr5SwCHkJtP58mRiERAIiIBlykhHDIV9H1ZFZXotaYqLGt4b43AaES9ygLAOhWJgIREAm5kOvadsEY354D6qNTWU/ylRkAF4Av92kskkmgHYEFROBmSEgm4yLSDEarv7MeCvldFpczj+KrPrOn7S58kpCPRPDWJgARFAgC12q9hxrCKnpnegr5XRSWf3NXNZ6gMT6Vze0Mpjr9h2kTJSQQkKhIAqNV+gZ4ylUbjv9q8EiVAq/JHZealSOamJwp0gCT6C8BnmjuVJMmKRNghg6JH4vLg/GxF8M2kf7SfpeteZgZ0kYE6Dn8B+EZVdrJ8SP0JkhQZCpie1u9qtfdKXlKS84vz0m8A/tPh0gcYmTSuUeygVvvM49q2e/8rgO8UXZMm9Yhke2ELmIz1H3ozyz0b4UXp9y4SASYKFbitClvbN073/leYhvmi43WjJHmRgEvC0lZLTzBVnWo5TDNcupxvKhovaNpgBR13woQWTE5CJODSgP6dfv2EltUjA/WOas+pN7M1TNT7CBM95yklHNu4WxuJbuoDgGLIPyA1YJ+cl/5Uq33lcIjezI7wGIj1Ra32HyquoWDaQ+5U3c+pN67L3C0iUcQoAGR6M1szbvBQZgngxfn9C2XCq1IEnEIfyi9QVXbErUR/Di0RzV+aD/g3fsNovTb6R9pez45zSqrToC3nhL5RMtN+Lsdt9Arh0mOjKLSFaVC7vKjVfrCpsiSuAqVE7ll1jt79pz/6EtdqL2c67xLAHxVvneh6BUy0YNmyBsAzTO9xietUEpczBlj/T/9pbEdjN1ZmfHSRLNRlX9DXEeaPEjqnp0D9MqIz/LLYXTihXkzvHFcbJM8CZt7UDhFMwY1GJBfKFq9hotQOPaWiaHcEvzBd8UpUNuHIY9td25gWXkYpkoXaUWuYqHJGD6kaqrh78q+eMwLmMLmmOcx/qhxGoM7nGpqoRbKUhLI8w7RzirZ2gd7MNPjaQl25aeA3QRHUypPBRNITrgJFm3dKQiRLjVCAiVYFfR3LIZ+O2w9cvCrOaNiJhKqrDKatk+FW9hPMLMl82CLykJRIFgr5WzRHmRNMN1jD3Ci2xGNHvsNEFEVfj/S9rjxJCWRJUiQLtX/WGL8xzUGSAlmSFgm4pA3WuJ0SkhJnmPbPeuyChJC8SJYR20EhfEdCS46a+OfYBQjF6ek0rVOLFQVT9nzcYoSTZEQieTKYm1Aez0qRXjmymEhCJGoHZc7XWD2we3HANUdWjFsUP6ITiaKNwjW/8ojxkomx8AIzLHL5iq1ddXeRHFEecN2sIaPfpx5puDnAzKk6Ot+BEUTzFskRoIqq97LS++89qoyFO+FO4+1cdSvhG7pUqx/+++/sEW+fApR5HKtQLZY8AzZ+zqieX14rlYMb+S7HDV61laZ72p/dak3EC8cVo6DvGtfo8zr0hLdoGtvO4gDbwFaQNlOZA66CFLiDIL5EI1IdJJgdHc8wjXE1H064ndEQhTB1RC9SGWfqxQLTi1jPoC17Ypy81kRyIrmUhkdS7RVaeXax5Ya6kLRILsxLi+7BAWZnNj12QThIXiRqQ22RZjX3DCNTspHIkqxINUuhU+QMM6GNZanSWCQnEgm0Rns19gKTPHtFGjMETjBzk2T0f0gaBLLJuALXAU1dOnaO7vsfcXCZ/E+9TTuLoWkw+gAToYp7FZKD6EWiNtAS16jirhhpXYpE58gxXkP8t7oo48yrsl+uWEkJFa1ItNp2AdMGOuHaRS46nifDuFNwTzBr/lsb1DU5siSEikokZ/3/EqZtkyNwpxLuPZB64r1I0uI8HMfOAo1aqChEov+JS5jxNRt5NMN51wC+hp6HiZ/7DnM4UtldW6JbtjSqSFR9PWK4PZL+rnn7GSbacTbAX2A6A3ULN1n2RnKy+XOYdmIUS7nHmiFpN0UYZD+f0pbJLieYBGBBn+P8x18a1Q0LN2u3IeyDE8lfMfLmEvfcQ9LKo4eu52t6aeXd2h4A/I/xsjf7QjYkTGt7cSFQdLd/37vnou4ikt33+h4h2Hkkg+WEigfFDNCbq2xQV0SnQXZuc66ncJ1AeLeB4Cga21xU7B1Zu5K1QrhQanfwp3LluFa1LwCyoW+y3szUvaq7yeyzTVFvh6tEn9Vq3zQgGtzwLaFq3zDRMIMRGzBCDT62ds8202REgolEP8FUHT97dI/LIp0Dr984eKxW+1eKWHZT+Seq9ibBJESixvUnmCpDefYE3Rt/gkmEduGE2/28bRXWCI3yz3B9dkrX60ZJ8iJR0vEJptrwandUbGS+oJ7OS8XH68jxduMKr+qSeq0ZjIzbng8vjIqkRaL/zV9h8jNdJohlzs/PTjoi73D5nI777rzmLQRFTZuM7fskzGhIViSKKvbJi13bGpnzs3usb/7FfW7tGtf2VVb14TpI/Iyu6/t4sChJUiTnQcKdHw5DN8u2j765PRv62ad6u1yTjrE9sE9dZXAa4UeEPfB5VJITyZEo6zlwmdH3M6q74D7nLEeuLa5Rad6jTPYZvTv0eLhyDCQlkpMrCnmkub3RdYOdRcvxp3J+hs5jpcx6lss+PXxLvdCkSEYkJokAI9Kpbn4Qnbspp1TUvG6jUhZQNlCULVKTKQmRSKItAiXS18exr1s+WnR9z4lKP4X2wFKUKXqRHIk4dn+10Shv+VzR8z1bvfVqJ7lQGbf0NPDoiVokZokAc4N9bkxd1Ds3jV9RGb+DQSQ63xEmLbDgON+QRCsSt0RUrQEevbKG+VI+1eoaJg2gPD7bCsl0dMofJdGKBHoSI+NUizm6TUutyicVbQdRxHoGU1Sicx4B6JhlilIk+9Aa5vk6GbpN3dAVr/k29LfoPgjciCNTlEMpk5rYVod9gF6XoZSaFSjeK0FoGdR8KruNtBFlRBqABbpPJHsjTMfUwxaM1VvsTF4karS/9ogM5Wr11OVg6r6LSBNigR4Pjanoueke1z5y9d5i5z2IpAKWP7lDJX0y6u+mepu0SNTDCRmXc4/t3IOk6lQFXD8ZJi0S+k81qUL3PC752Y8+TF2kUArnZ93nBDQXPGMoS9RMViQan/KdOjs0d1ntOiaTFQlgWSB4OT5wv4Ii5uENDqYsko7kHHdd8ToWkxWJeceT0FW4QKJzsX2ZrEhM2LZNSAoBwH12YhkTEamB2J9IFBMiksCCiOSHHrsAsSMitXOCiNSKiNSOHrsAKSAiCSyISAILIpIfkgZoQURq5xXvYNA1FBGpHYlGHohIAgsiksCCiCSwICIJLIhIfuixCxA7IpIH72GGYygiksCCiNSOHrsAKSAitaPHLkAKiEgCCyKSwIKIJLAgIgksiEjtyBQSD/4PH8BRyGugKaQAAAAASUVORK5CYII=" alt=""></div>
+    </header>
+
+    <main>
+
+      <section id="ask">
+        <div class="slip">
+          <div class="slip-head">
+            <label class="field" for="q">Unburden Your Soul</label>
+            <span class="count" id="count" aria-hidden="true">0 / 200</span>
+          </div>
+          <div class="question-box"><textarea id="q" name="q" maxlength="200" rows="4" placeholder="Lay your doubt before the Spirit."></textarea><span class="question-prompt" aria-hidden="true">Lay your doubt before the Spirit.</span></div>
+          <p class="error" id="err" role="alert"></p>
+
+          <div class="hints">
+            <div class="hints-head">
+              <span>Unsure what to ask? Common inquiries:</span>
+              <button type="button" class="link-btn" id="shuffleHints">Shuffle</button>
+            </div>
+            <div class="chips" id="chips"></div>
+          </div>
+
+          <div class="submit-row">
+            <button type="button" class="btn" id="submitBtn">Submit Inquiry</button>
+            <span class="kbd-note">or press Ctrl / ⌘ + Enter</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="consult" hidden aria-live="polite">
+        <p class="case" id="caseNo"></p>
+        <ol class="steps" id="steps"></ol>
+        <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+        <div class="fail" id="fail" hidden>
+          <p>The Spirit has fallen silent. The image could not be loaded. Check your connection, or open this page in a regular browser.</p>
+          <button type="button" class="btn ghost" id="failBack">Go Back</button>
+        </div>
+      </section>
+
+      <section id="verdict" hidden tabindex="-1" aria-live="polite">
+        <p class="case" id="vCase"></p>
+        <div class="verdict-head">
+          <svg aria-hidden="true"><use href="#spark"/></svg>
+          <h2 class="verdict-title">The Spirit Has Spoken</h2>
+          <svg aria-hidden="true"><use href="#spark"/></svg>
+        </div>
+        <p class="asked"><b>Your Inquiry</b><span id="asked"></span></p>
+        <figure class="frame">
+          <div class="gif-box" id="gifBox"></div>
+          <figcaption>
+            <span>This verdict is final. A retrial may be requested.</span>
+            <a id="srcLink" href="#" target="_blank" rel="noopener noreferrer">Original source</a>
+          </figcaption>
+        </figure>
+        <div class="actions">
+          <button type="button" class="btn" id="again">Ask Again</button>
+          <button type="button" class="btn ghost" id="retrial">Appeal the Verdict</button>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <p class="bye">Good Luck</p>
+      <p class="fine">Verdicts are for entertainment only and carry no legal, medical, or professional authority.</p>
+      <p class="fine">Animated images via GIPHY.</p>
+    </footer>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* Built-in fallback list. The live list comes from the Google Sheet below (column A). */
+  var IDS = ["nVLg9q1hL6yre","OLwN1R9bleVusLMMDL","KfYaTK6dDrXs04AD1h","NXeAEU0gphkOJLOXIt","R8rRQmDIewbRPeJl0H","tOE2zmvxYZod2","w6yEkrJjBekbWzB4p2","SVrFHjpkfi7HpTFzsc","EdRgVzb2X3iJW","iwPB6ImOThBRSVTmDu","bz7Lkscqm6mrK","1hWHUCgi3wKT6","4ZT9tBqDzBqLe","cdIeLPGfbprDrOoLh2","Ysn6JUQygKargW4KKT","eN4E0uTymJpK0AOxHE","MeCd6OdblEMMiijqF2","oj3ikZnoJBp2Oq7yBX","c2zF5r1Je6BJB22gMG","Gm6U3z2takVnvkWdNl","ER11zVC0AJdcpmd0rw","l44QnlTXvZnrDreGA","1yjpFPFivbjnO4JXkI","qXu0XdPmivC7e","l49JQAFzAK2vfRwDC","3ogsjXp1LDEIOTSBc4","nPxk4uF4KA2KCDPD69","9EC1okpxH360M","xUPGcxnrq8MrJ37PgY","p4CauZc6QqiLC","ZkiIapyGO0u6Q","aCApF8cx7smhq","GdTjZwXsqqor6","dOcOY65mWJC2Q","638KU8suvbVGo","3s3Q00udP48c8","RllkILLheIMmYannQ6","9JyXep6fj0OtPg9Cdz","l0Exg96OZSpLQJhmM","ixDRoRmZasxXqsV7Yb","OuCivbzN4dnk0UJckj","NboExaPvqJkaxmPpu8","xUA7aTaAgUK1qcv1WE","dARBobpMMCXTO","B1YYaNojpctpK","Nz0PxnxF4o9GUDNIeU","JcEbzHIM7lJBe","vQIl9FWhoFl2p4rQxC","mmSRUJ2bxINbF9SoAi","NmBY3zDzbw0or7zLOu","l0ExiSC5dRlZFmOKk","cNeuWYGCJfRdS9j89F","oGrH3ChMU0Lao","1ivxvG3WzSsoak7QNE","s54qef4khrkz8nketq","fXJvQOzbFNPIglHDCb","kSud59PILe9ri","BJDPKngPMCv6xVciLm","qrRiYt2jkAcZkyoroI","TEoHaK5UTwfGcprllZ","vszbofKztdAmk","EDgaPfZSXkEyk","D10hKcRT6JaLu","8BORANHzu1H6E","rPaEEkgfrzICiAyKlx","IWy60FY7KKOOc","aWpSIlUoSvcNa","G4d52CVQkyrvy","14miSV6VMiO7te","LOttL5Poi6dThhevaC","M0QZBX9ZrsOZJ9ksRN","6a6rBg0Crw4Ba","IGX0uNPYKD81SCjAp7","jYURLrgsYeQVi","wQddRrFU2U8HtCOypZ","WramN127rMA9XdJ1z6","xUn3CmI6rN5pEUlwNa","NLu6zJm9lbeJa","IBmXIEslsGG2c","ChZZlt1XhuPYI","453fdLGucOMwg","9DyRSxpjO3sc2iXds2","Jrpy4EB3uqVx8RpRKK","TObbUke0z8Mo","rDMGBIqjAJIys","SZWVMQz6gRmdG","26tneSGWphvmFlUju","fnix5judzLJDJTaLgm","ZtZeJEgcSGy7S","bIVe4sxk9ePc4G2k06","bgxH950HbVizS","cpErUcMLWCDfO","bGl8yMNLsU7ao","Apx4LJXatRaQo","fMAJrKxwi519iZY3Vg","ocysh6JQC4PvPF2giv","8rchd4maYAjZe","l3vQWZT9qIS1aA18I","ZVwBkBoGA4NAsjt4S0","ydeaKs1i6P8pa","3RMpFu3ul2nK6lojbt","Th2c7fQ2oZPIlZtcdu","zdeuLlynd8YyA","y0v6ohOq5O9Ta1xTF2","13UNMX00P6ZY4","BofJb4WxJnz7jFfxeD","fOV5xeaXmTsCWhqRmr","M452ElhGUd3byc4HYw","h55EUEsTG9224","KpvlPBrme5sCA","C2EGFjUkx8ZLgUS50h","scoo0acJX7QopmlMHq","wOe1XNgWCNoqY","MyxaayUWAZFSM","9Pvs1VmlxczMRAXkaM","Clc4fHqQqQ9KU","fLRAdolRlMDcc","Lqmp9tVPIvtyyKQneQ","fSD3yT23GL0SPqEIqF","LSQjPniAHL31zPrXB0","A36zwWbsZ1JCg","wGa98qHoxOjLi","mgmqtuvSDog9zT9zfW","blLnJWpcFN9p6","P8rHfUZtewQ3ZTOlNI","9mZmrcYz4BnAQ","l1TJVLJM0hfnGJjE4t","jMVAYZvUvBOda","1msvb8e1NMw0MMDObd","Lmw8NRHRxrgyDHQaLP","KyCK7nuMcgERxzE9X2","Sdf6s8rKutIXe","X7LIynwFwBJte","Cwl1WYPYSmIus","Vou9Ycnjtyy6xbeV3d","DqY8dWBiMus24","H4uE6w9G1uK4M","l49FvM5VWIPnyiyVW","qghdusmfvfjri","tb2bYB4HxQdlC","1vT7yyPH13lT2","2fJ3kgoTA96EwddgCZ","9FUq1xuTiysP6","kaxUHeXCenEjXyby3N","xiN7gD9cxUUl2fmRLa","WxqLeRWNWB9DD1THfD","fKwpeyXg2rBPa","XGU4CyI27f5xBWGJlY","3mMdHevrR3tVC","IFTHx4yEK8o24","bS6X4qlDLknJe","XIZ6sL7RrqObe","9Y5thftRDHmGpkGhEi","eNzDOzSe72OQ0","9XXZwGedW8BsyFmyN2","WT2xCe466G4MLDwKHw","wqEYhZVFIfy6cMd8nX","xvGEx3cazysda","ntbLA6pDB4Was","KY5itWvIINKs8","7wq5iawqr1IZy","3fM0YdrBuHiiQ","xXcLdiL6W1Zh225tul","ILF08TFzPUcNy","aLYPTwi4ebDQzyQ7cb","KG4uqXCvWexDtODxrQ","FCFRmPJsT7v4m7yrZC","3oKIPdf8Yt4tLVWZgc","QtZKO7mb7ebpC","K6TjZSoVOvrPO","BOOhjzpNwl53W","HsGvB8tdhVVC0","1qB3EwE3c54A","OpuCGZFVuC8Y8","Q9n7cSP4h8sLacFC4T","fROKFCrpPDcKk","IOF4qp3hpSjoOOtU7X","alUHKvX7BJXwc","Sbdfis90obUQw","Z9QiWqviw4ObLEICOq","6kqOgaWvHoowrxN7Pn","n1fWbUiiQUCQT8atyR","PkjSzUpEz44gofIRoZ","wZQBoc6V821fSJMrRO","42yqd4XybFV4EarxJK","tyttpGQAX6S1ukIhZyo","l41YeGAvEIe9Ijux2","26n7a6doDKQeQh3Fe","kWrEpCGFYuYvdJ79BE","SHqHAMc99Qp9wtEsQP","y4o8sEisb3hRg1zP1Z","4zPwky34Ve3HG","xliDkOFMMvzG0","WsYhgB3kZMZ7t9Qqte","bPK6DDHdJahjNvybD9","Qylj2zR7Pbz1OOauvF","NFJ1RRfASLGb6","k9hKQMscB8DZe","iWMwKohFH7EH9xD4Nr","eLpVN9rA3YB25xpIq9","VzkV1rQG0YlpxVf9he","J21pgoHc88B6VPAOBt","7NLszWmBNXji4x4dih","KDOvoy4LtSxpK","HRl0mzxhuekDK","K1P1Nk8lPYuzknaFiW","lma5aujULEkKs","d2Z3yi1K6IuhNVT2","hAxdbgAFYwY7QIdr81","VWJm80Xt70ncI","DzjngyEphqTgA","D4u4szOKayMQv3ntha","kHM44SEUfCp9lqKyac","IK0oq2SY0aCA0","AaUxsWmYYSBwFtcf80","l0MYz0pFEFkkatKaA","Dn3flFiV6vL8c","9D3vAa4tQ0ey5AzCrC","l0EozOH1R5qb6gJIA","b53xiN5B5blvi","5hs45XTf5qZyUg67oP","b4v8ucwJIyJlR5Sqwt","07cwhGIwwp9UbR9aMV","I7WsM0B5tlFaXT5Oeb","XEQE419kUU2asPpcs0","4dffClfL72siW43BnX","13OflYHKdPaxSE","TmOnVPezwvnNu","zpjpvAGOM36bm","JesX79SD19d2nTMthK","YxtupwEc353qw","l0Ex9WXEmresJCKBO","BxHUKGHcNxz13AV8qV","KNrscaM04KEWJzKqEu","RY9KgLHFykV2","TgHnZr5yE2dPr1gl7s","uXLL47adIqTfMcrKMZ","13BvXRN8nFASWc","11LSV2YR2Ldr8s","MFVI64gIopnOTDeeO9","IAGUn3iVWRW5a","Rhmok9nt4Gl8I","wQxWPri5j2CRi","10AVDflAKRV86A","2X4aiXW43hyyk","NPANyguG8Om18PzhHc","ZuCJ9OzW9dBnO","5BWrdDNXAXBr80q0Eg","RIcKApAzzQSMBYuBQI","qrwthQPPQrtEk","gSQp32H82WETR5EFO6","62bRBJV1ccA9nyLmKy","pY8jLmZw0ElqvVeRH4","1OrIIOIcRTDaNidc5p","wr7oA0rSjnWuiLJOY5","YLPOIP1jPu1N87yemm","eEg1ziKuWI9m9jVv2a","x3Y2FMbk7BLW5n0dtE","mpAJq0BoNZbig","enj50kao8gMfu","6zzqGGHsFNRe3NFPM8","yyuF4U1xczSZ2QXSSp","adM1FEGALvsLS","12I7wfqHTWTU9G","XowfXJ04W9VGkghP9A","KdknC5dOzXnby","tQAApm4PMOpiM","1xlGfZ07Dq62jqKT9t","26gssIytJvy1b1THO","l5sjnDZCBvEaWjAWkY","vjKrEyy2NVblS","kMdlyJ74u9khW","oON6AB3v5fLJC","FaKV1cVKlVRxC","WmPDXKu8KM6xa","3oocFbUQIoo2BQmkkS","11f0J6TcubWxfW","LY204bf0L8NBIecYXe","XmyF99pGjTQKk","sBpGwPdlYO8oenjH03","wsJHi6a1JwoXC","qdmuJOXkcpmqA","Z5SMZDDtlPgL6","6SSvOASBlXHck","0vhmihKfjHjOIgT51Q","9zPp67nPHC2Vgk6XAA","X1fikdyut2uv6","QQLwBB5O7I0YcgK8qw","ddk1FDgb2AHSw","vzkSu4oe620Tu","26BGw0TqtQNHReQPm","zxt9AHjMEOtGM","yndnaM3VpQahG","RlH4gZYWOsAgg","9ohlKnRDAmotG"];
+  var SHEET_ID = "1xjUqheFglInVFaL_TpXh9h92MOOVY2HAExrahXlW5yU";
+  var SHEET_URL = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:csv";
+
+  var HINTS = [
+    "Should I quit my job?",
+    "Does he actually like me?",
+    "What should I have for dinner?",
+    "When will I become financially free?",
+    "Should I leave this message on read?",
+    "Should I start exercising?",
+    "Go out this weekend, or stay in bed?",
+    "Should I forgive them?",
+    "Should I buy this thing I don't need?",
+    "Will tomorrow's presentation go well?",
+    "Am I fit to own a pet?",
+    "What is the meaning of life?"
+  ];
+
+  var STEPS = [
+    "Your statement has been received and filed.",
+    "The Spirit is listening.",
+    "A verdict is near. Silence, please......"
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var els = {
+    ask: $("ask"), q: $("q"), count: $("count"), err: $("err"), submitBtn: $("submitBtn"),
+    chips: $("chips"), shuffleHints: $("shuffleHints"),
+    consult: $("consult"), caseNo: $("caseNo"), steps: $("steps"), barFill: $("barFill"),
+    fail: $("fail"), failBack: $("failBack"),
+    verdict: $("verdict"), vCase: $("vCase"), asked: $("asked"), gifBox: $("gifBox"),
+    srcLink: $("srcLink"), again: $("again"), retrial: $("retrial")
+  };
+
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var STEP_MS = reduceMotion ? 250 : 900;
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function gifUrl(id) { return "https://media.giphy.com/media/" + id + "/giphy.gif"; }
+
+  /* A shuffled bag: every GIF shows once before any repeats. */
+  var bag = [];
+  var lastId = null;
+  function nextId() {
+    if (!bag.length) {
+      bag = shuffle(IDS.slice());
+      if (bag.length > 1 && bag[bag.length - 1] === lastId) {
+        var t = bag[0]; bag[0] = bag[bag.length - 1]; bag[bag.length - 1] = t;
+      }
+    }
+    lastId = bag.pop();
+    return lastId;
+  }
+
+  /* Pull every GIPHY id out of the sheet text. Works even when two links are stuck together in one cell. */
+  function extractIds(text) {
+    var found = [], m;
+    var reMedia = /giphy\.com\/media\/(?:v1\.[^\/\s",]+\/)?([A-Za-z0-9]+)\/giphy/g;
+    while ((m = reMedia.exec(text))) found.push(m[1]);
+    var rePage = /giphy\.com\/gifs\/(?:[^\/\s",]*-)?([A-Za-z0-9]+)/g;
+    while ((m = rePage.exec(text))) found.push(m[1]);
+    return found.filter(function (id, i) { return found.indexOf(id) === i; });
+  }
+
+  /* Read the live sheet once at load. Any failure quietly keeps the built-in list. */
+  var sheetReady = (function () {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
+    return fetch(SHEET_URL, ctl ? { signal: ctl.signal } : {})
+      .then(function (r) {
+        if (!r.ok) throw new Error("sheet " + r.status);
+        return r.text();
+      })
+      .then(function (text) {
+        clearTimeout(timer);
+        var ids = extractIds(text);
+        if (ids.length > 0) { IDS = ids; bag = []; }
+        return true;
+      })
+      .catch(function () { clearTimeout(timer); return false; });
+  })();
+
+  /* Preload one GIF while the "consultation" plays. Dead links are skipped. */
+  function loadGif(maxTries) {
+    return new Promise(function (resolve, reject) {
+      var tries = 0;
+      (function attempt() {
+        if (tries++ >= maxTries) { reject(new Error("no gif")); return; }
+        var id = nextId();
+        var img = new Image();
+        var done = false;
+        var timer = setTimeout(function () {
+          if (done) return; done = true; attempt();
+        }, 9000);
+        img.onload = function () {
+          if (done) return; done = true; clearTimeout(timer);
+          resolve({ id: id, img: img });
+        };
+        img.onerror = function () {
+          if (done) return; done = true; clearTimeout(timer); attempt();
+        };
+        img.alt = "The Spirit's verdict";
+        img.src = gifUrl(id);
+      })();
+    });
+  }
+
+  /* ---------- hints ---------- */
+  var selectedHints = [];
+  function layoutHints() {
+    if (!selectedHints.length || els.ask.hidden) return;
+    els.chips.textContent = "";
+    var width = els.chips.clientWidth;
+    var probe = document.createElement("button");
+    probe.className = "chip";
+    probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none";
+    els.chips.appendChild(probe);
+    var gap = width < 520 ? 5 : 9;
+    var sizes = selectedHints.map(function(t) { probe.textContent=t; return probe.getBoundingClientRect().width; });
+    probe.remove();
+    // Find the largest fitting subset, then the most balanced two-row split.
+    var best = null;
+    for (var n = selectedHints.length; n >= 2 && !best; n--) {
+      for (var mask = 1; mask < (1 << n)-1; mask++) {
+        var rows = [[], []], sums = [0,0];
+        for (var i=0;i<n;i++) { var r=(mask >> i)&1; rows[r].push(i); sums[r]+=sizes[i]; }
+        sums = sums.map(function(v,r){return v+gap*(rows[r].length-1);});
+        if (Math.max.apply(null,sums)>width) continue;
+        var score=Math.abs(sums[0]-sums[1]);
+        if (!best || score<best.score) best={rows:rows,score:score};
+      }
+    }
+    if (!best) best={rows:[[0],[1]]};
+    best.rows.forEach(function(indices){
+      var row=document.createElement("div"); row.className="chip-row";
+      indices.forEach(function(i){
+        var text=selectedHints[i], b=document.createElement("button");
+        b.type="button"; b.className="chip"; b.textContent=text;
+        b.addEventListener("click",function(){els.q.value=text;updateCount();els.err.textContent="";els.q.focus();});
+        row.appendChild(b);
+      });
+      els.chips.appendChild(row);
+    });
+  }
+  function renderHints() {
+    selectedHints=shuffle(HINTS.slice()).slice(0,6);
+    layoutHints();
+  }
+  window.addEventListener("resize", layoutHints);
+  if (document.fonts) document.fonts.ready.then(layoutHints);
+  function centerQuestion() {
+    var q = els.q;
+    var line = parseFloat(getComputedStyle(q).lineHeight) || 33;
+    q.style.paddingTop = '0px';
+    q.style.paddingBottom = '0px';
+    var oldHeight = q.style.height;
+    q.style.height = '0px';
+    q.style.minHeight = '0px';
+    var content = Math.max(line, q.scrollHeight);
+    q.style.height = oldHeight;
+    q.style.minHeight = '';
+    var pad = Math.max(8, (q.clientHeight - content) / 2);
+    q.style.paddingTop = pad + 'px';
+    q.style.paddingBottom = pad + 'px';
+  }
+  function updateCount() { els.count.textContent = els.q.value.length + " / 200"; centerQuestion(); }
+  window.addEventListener('resize', centerQuestion);
+  if (document.fonts) document.fonts.ready.then(centerQuestion);
+
+  /* ---------- views ---------- */
+  function show(view) {
+    document.body.classList.toggle("is-consulting", view === "consult");
+    document.body.classList.toggle("is-verdict", view === "verdict");
+    els.ask.hidden = view !== "ask";
+    if (view === "ask") layoutHints();
+    els.consult.hidden = view !== "consult";
+    els.verdict.hidden = view !== "verdict";
+    if (view === "ask") centerQuestion();
+  }
+
+  function caseNumber() {
+    var d = new Date();
+    var mm = String(d.getMonth() + 1).padStart(2, "0");
+    var dd = String(d.getDate()).padStart(2, "0");
+    var n = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+    return "Case No. AS-" + mm + dd + "-" + n;
+  }
+
+  var busy = false;
+
+  async function consult(question) {
+    if (busy) return;
+    busy = true;
+    try {
+      var cn = caseNumber();
+      els.caseNo.textContent = cn;
+      els.steps.textContent = "";
+      els.fail.hidden = true;
+      els.barFill.style.transition = "none";
+      els.barFill.style.width = "0";
+      show("consult");
+      window.scrollTo({ top: 0, behavior: "auto" });
+
+      var total = STEP_MS * STEPS.length + 400;
+      void els.barFill.offsetWidth;
+      els.barFill.style.transition = "width " + total + "ms linear";
+      els.barFill.style.width = "100%";
+
+      var gifPromise = Promise.race([sheetReady, sleep(2500)])
+        .then(function () { return loadGif(5); })
+        .then(function (r) { return r; }, function () { return null; });
+
+      for (var i = 0; i < STEPS.length; i++) {
+        var li = document.createElement("li");
+        li.textContent = STEPS[i];
+        els.steps.appendChild(li);
+        await sleep(STEP_MS);
+      }
+      await sleep(400);
+
+      var result = await gifPromise;
+      if (!result) {
+        els.fail.hidden = false;
+        return;
+      }
+
+      els.vCase.textContent = cn;
+      els.asked.textContent = question;
+      els.gifBox.textContent = "";
+      els.gifBox.appendChild(result.img);
+      els.srcLink.href = "https://giphy.com/gifs/" + encodeURIComponent(result.id);
+      show("verdict");
+      els.verdict.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "auto" });
+    } catch (e) {
+      els.fail.hidden = false;
+    } finally {
+      busy = false;
+    }
+  }
+
+  /* ---------- events ---------- */
+  var currentQuestion = "";
+
+  els.q.addEventListener("input", function () { updateCount(); els.err.textContent = ""; });
+  els.shuffleHints.addEventListener("click", renderHints);
+
+  function submit() {
+    var text = els.q.value.trim();
+    if (!text) {
+      els.err.textContent = "Please write your question first. The Spirit cannot hear silence.";
+      els.q.focus();
+      return;
+    }
+    currentQuestion = text;
+    consult(text);
+  }
+  /* A plain button click, so it works even where form submission is blocked. */
+  els.submitBtn.addEventListener("click", submit);
+  els.q.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); }
+  });
+
+  els.again.addEventListener("click", function () {
+    els.q.value = "";
+    updateCount();
+    renderHints();
+    show("ask");
+    els.q.focus();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  });
+  els.retrial.addEventListener("click", function () { consult(currentQuestion); });
+  els.failBack.addEventListener("click", function () {
+    show("ask");
+    els.q.focus();
+  });
+
+  /* ---------- init ---------- */
+  renderHints();
+  updateCount();
+})();
+</script>
+</body>
+</html>
